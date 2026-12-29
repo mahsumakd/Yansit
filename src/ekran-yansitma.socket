@@ -1,0 +1,10 @@
+[Unit]
+Description=Ekran Yansıtma kablosuz oturum istekleri
+[Socket]
+ListenStream=/run/ekran-yansitma.sock
+SocketMode=0666
+Accept=yes
+MaxConnections=6
+RemoveOnStop=yes
+[Install]
+WantedBy=sockets.target

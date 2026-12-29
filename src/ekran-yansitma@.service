@@ -1,0 +1,23 @@
+[Unit]
+Description=Ekran Yansıtma kablosuz oturumu
+After=NetworkManager.service systemd-logind.service
+[Service]
+Type=simple
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+ExecStart=/usr/bin/python3 -I -B /usr/lib/tahta-yansit/radio.py
+ExecStopPost=/usr/bin/python3 -I -B /usr/lib/tahta-yansit/radio.py --restore
+RuntimeDirectory=ekran-yansitma-%i
+RuntimeDirectoryMode=0711
+RuntimeMaxSec=65min
+TimeoutStopSec=16s
+KillMode=mixed
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+UMask=0077

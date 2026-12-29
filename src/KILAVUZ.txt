@@ -1,0 +1,139 @@
+DOĞRUDAN EKRAN YANSITMA   •   0.4.1
+Pardus etkileşimli tahtalar için deneme sürümü
+
+TEK DOSYAYLA KURULUM
+
+Pardus 23 ve 25'in 64 bit Intel veya AMD sistemleri hedeflenir.
+Ekran-Yansitma_0.4.1_amd64.deb dosyasını tahtada Pardus paket
+kurucusuyla açın. Kurulumu yönetici yetkisiyle onaylayın. Kurucu
+bağımlılıkları çözebilmeli ve eksik sistem paketleri varsa okulun
+onayladığı depolara ulaşabilmelidir. İlk kurulum internet gerektirebilir.
+Pakette UxPlay ve MiracleCast hazırdır. Bunları ayrıca yüklemeyin.
+Önceki tahta-yansit paketinin kimliği yerinde güncelleme için korundu.
+
+Uygulama menüsünden Doğrudan Ekran Yansıtma'yı normal öğretmen hesabıyla
+açın. Kaynak cihaza uygulama yüklemeniz gerekmez. Her derste bir cihaz
+seçin ve alıcıyı başlatın. Alıcı bilgisayar açılır açılmaz yayın kabul
+etmez. Bu bağımsız çalışma MEB veya Pardus'un resmî paketi değildir.
+
+HIZLI BAŞLANGIÇ
+
+• Android — Wi-Fi’yi açın. Android ve Yerleşik alıcı’yı seçip
+  Alıcıyı başlat’a dokunun. Telefonda Smart View, Kablosuz ekran veya
+  benzeri Miracast menüsünü açın. Tahtadaki Ekran-Yansitma-XXXX
+  adını seçin. İsteği tahtadan onaylayın. Telefonun yalnızca Google
+  Cast desteklemesi yeterli değildir.
+• Windows — Windows ve Yerleşik alıcı’yı seçip alıcıyı başlatın.
+  Bilgisayarda Wi-Fi açıkken Windows tuşu ile K’ye birlikte basın.
+  Listede tahtayı seçin ve isteği tahtadan onaylayın. Windows + P
+  ile Yinele veya Genişlet seçilebilir. Kaynak bilgisayarda Miracast
+  destekli kablosuz ağ ve ekran sürücüleri gerekir.
+• iPhone — iPhone’u seçin. Geçici tahta ağı için aşağıdaki koşulları
+  kontrol edin. Ağı başlattıktan sonra iPhone’un kamerası ile QR kodu
+  tarayın veya Ayarlar > Wi-Fi bölümünde gösterilen ağa parolayla
+  bağlanın. Denetim Merkezi > Ekran Yansıtma menüsünden tahtayı seçin.
+  İstenirse ayrı dört haneli AirPlay PIN’ini yazın. QR kod yalnızca
+  Wi-Fi’ye bağlar. Yayın iznini otomatik vermez.
+• Ders bitince önce gönderen cihazdan yansıtmayı durdurun ve tahtada
+  Oturumu kapat’a basın. Alıcıyı yeniden başlatmak yeni bir oturum açar.
+  Bildirimlerinizi ve öğrenci bilgilerini paylaşmadan önce gizleyin.
+
+TAHTAYI KONTROL ET
+
+Bu düğme kart ve bileşen durumunu gösterir. Canlı eşleşmeyi doğrulamaz.
+Rapor ağ adı, öğrenci bilgisi, IP, MAC veya PIN içermez. Okul politikası
+geçici ağ açmaya veya Wi-Fi Direct bağlantısına izin vermeyebilir.
+
+ANDROID VE WINDOWS   •   İKİ ALICI SEÇENEĞİ
+
+1. Yerleşik alıcı (varsayılan)
+   Wi-Fi Direct yoluyla ortak modem olmadan bağlantı denenir. Tahtada
+   aynı kartın P2P-client ve P2P-GO desteği, uyumlu sürücü, Wi-Fi Display
+   özellikli wpa_supplicant, NetworkManager 1.16 veya üzeri ile geçici
+   profil desteği, iproute2 ve ffmpeg paketindeki FFplay gerekir.
+   Sürücüye bağlı olarak normal Wi-Fi bağlantısı etkilenebilir.
+   Kablosuz hizmet, etkin yerel kullanıcı için en fazla 90 saniyelik
+   duyuruyu otomatik başlatır ve önceki ayarları geri yüklemeyi dener.
+   Eşleşmede görünen cihaz ismini kontrol edin. Başlatmadığınız bir
+   isteği reddedin. Onay süresi 18 saniyedir. Görüntüye dokunarak
+   veya Esc tuşuyla çıkabilirsiniz. H.264 içeren RTP/MPEG-TS akışları
+   hedeflenir. HDCP, DRM kısıtlı yayın ve ters dokunmatik kontrol yoktur.
+
+   0.4.1 sürümünde eşleşme, IP adresi ve görüntü kanalı için ayrı
+   bildirimler bulunur. Bekleme sırasında geçen süre gösterilir.
+   WD0 — Ağ yöneticisi işlemi başlatamadı. Oturum yetkilerini kontrol edin.
+   WD1 — Wi-Fi Direct eşleşmesi tamamlanmadı veya bağlantı kesildi.
+   WD2 — Tahtanın adres paylaşım hizmeti başlatılamadı.
+   WD3 — Grup için IPv4 yapılandırması tamamlanmadı.
+   WD4 — Ağ bağlantısı etkin ancak gönderen adresi doğrulanamadı.
+   WD5 — IP adresi bulundu ancak görüntü kanalı açılamadı.
+   Varsa NM sayısı ağ yöneticisinin bildirdiği neden kodudur.
+   Tekrar denemeden önce telefondan yansıtmayı durdurun. Wi-Fi açık
+   kalsın. Telefonun erişim noktası açıksa kapatın. Bilgisayarı
+   yeniden başlatmaya veya elle sabit IP girmeye gerek yoktur.
+
+2. MiracleCast
+   Android veya Windows ekranında alıcı listesinden MiracleCast'i seçin.
+   Program bağlantısı olmayan bir Wi-Fi kartı arar. Kullanımdaki bir
+   kartı devralmaz. Tek kart internete bağlıysa yerleşik alıcıyı deneyin.
+   Uygun bir kart bulunursa yalnızca bu kart geçici olarak NetworkManager
+   yönetiminden çıkarılır. Özel bir iletişim kanalı ve miracle-wifid
+   başlatılır. Oturum sonunda kart ağ yöneticisine geri verilir.
+   İstekler otomatik kabul edilebilir. Alıcıyı yalnızca gözetim altında
+   açın. Bağlantı için bekleme süresi iki dakikadır. Her isteği tahtadan
+   onaylamak istiyorsanız yerleşik alıcıyı seçin.
+
+iPHONE   •   İKİ AĞ SEÇENEĞİ
+
+Linux üzerinde UxPlay doğrudan Apple eşler arası kablosuz aktarımını
+desteklemez. Bu nedenle iPhone ve tahta arasında ortak bir yerel ağ
+gerekir. Her iki yöntemde de paket içindeki UxPlay, uygun
+GStreamer eklentileri ve ağda hizmet keşfi (genellikle Avahi) gerekir.
+PIN desteği algılanmadığında uygulama korumasız AirPlay başlatmaz.
+
+1. Geçici tahta ağı (deneysel)
+   Okulun yetki verdiği ortamlarda kullanın. Bu seçenek okulun kablosuz
+   ağına ihtiyaç duymaz. Tahtada boş, erişim noktası (AP) ve WPA2
+   destekli Wi-Fi aygıtı ve geçici profil destekli NetworkManager gerekir.
+   Program kullanımda olan kartı devralmaz. Qt arayüzünde libqrencode4
+   varsa QR kod gösterir. GTK arayüzünde parola ile bağlanılır.
+   Oturumluk ağ WPA2 ve rastgele parolayla açılır. Program internet
+   paylaşımı veya DHCP sunucusu başlatmaz. Ağ IPv4 ve IPv6 bağlantı
+   yerel adreslerini kullanır. iPhone internetsiz ağ uyarısı verebilir.
+   Adres alma veya mDNS keşfi başarısız olursa Mevcut yerel ağ seçeneğini
+   deneyin. Bu yöntem tüm iPhone ve Wi-Fi kartlarında henüz sınanmadı.
+   Ağ parolası, QR kod ve PIN sınıftan görülebilir. Yerel hizmetlerin
+   erişimini BT sorumlusu değerlendirmelidir. UxPlay, tahtanın diğer
+   etkin ağ arayüzlerinden de keşfedilebilir. Program kapanınca geçici
+   bağlantıyı sonlandırır. Başka bir cihazdan erişimi ayrıca kontrol edin.
+
+2. Mevcut yerel ağ
+   Her iki cihaz birbirini görebildiği aynı yerel ağda olmalıdır.
+   Ağda istemci yalıtımı veya mDNS engeli varsa tahta görünmeyebilir.
+   Okulun güvenlik duvarını veya ağ hizmetlerini devre dışı bırakmayın.
+
+FAZ VE SÜRÜM KONTROLÜ
+
+Faz 1, Faz 2, Faz 3 ve diğer modellerde ayrı ayrı ön kontrol çalıştırın.
+Faz numarası, Pardus sürümü veya marka tek başına uyumluluk garantisi
+vermez. Uygulama donanım ve yazılım desteğine göre kullanılabilir.
+Eski sistemlerde ve 32 bit kurulumlarda bu paketi kullanmayın.
+Uyumluluk modu eski bilgisayarlarda otomatik seçilebilir. Yerleşik
+alıcıda daha sınırlı video biçimleri ve yazılımsal görüntüleme denenir.
+UxPlay için 720p ve uygun yazılım kod çözücü tercih edilir. MiracleCast
+kendi oynatıcı ayarlarını kullanır. Uyumluluk modu eksik donanım eklemez.
+
+Sınıfta kullanmadan önce kişisel bilgi içermeyen bir sunumla deneme
+yapın. Cihazın bulunmasını, öğrenci cihazından gelen istenmeyen
+isteğin reddini, görüntü ve sesi, dikey/yatay geçişi, bağlantıyı
+kesmeyi, yeniden bağlanmayı ve ağın eski durumuna döndüğünü kontrol
+edin. Uygulama oturumunun üst sınırı 60 dakikadır. Her faz ve
+sürüm için saha doğrulaması henüz yapılmamıştır.
+
+
+TEKNİK BİLGİ
+
+Paket yöneticisinde tahta-yansit adını arayarak kaldırabilirsiniz.
+Kaldırmadan önce tüm oturumları kapatın. Başka uygulamaların ihtiyaç
+duyabileceği sistem bileşenleri otomatik silinmez. Bileşenlerin sürüm
+ve derleme bilgileri /usr/share/doc/tahta-yansit/BILESENLER.txt içindedir.

@@ -1,0 +1,82 @@
+#!/usr/bin/python3 -I
+"""Limited Wi-Fi Display advertisement. No arguments, files, shell or packet parsing."""
+import os, signal, sys, time, re, random, select
+from gi.repository import GLib, Gio
+V=GLib.Variant
+W='fi.w1.wpa_supplicant1'
+ROOT='/fi/w1/wpa_supplicant1'
+P=W+'.Interface.P2PDevice'
+PROP='org.freedesktop.DBus.Properties'
+IE=bytes.fromhex('00000600111c440032')
+def call(path,iface,method,args=None):
+    return bus.call_sync(W,path,iface,method,args,None,Gio.DBusCallFlags.NO_AUTO_START,2200,None).unpack()
+def get(path,iface,key):
+    return call(path,PROP,'Get',V('(ss)',(iface,key)))[0]
+def put(path,iface,key,val):
+    call(path,PROP,'Set',V('(ssv)',(iface,key,val)))
+def name(path,s):
+    put(path,P,'P2PDeviceConfig',V('a{sv}',{'DeviceName':V('s',s)}))
+def stop(*args):
+    global stopping
+    stopping=True
+def request(bus,sender,path,iface,event,params,*args):
+    global pending
+    if event not in ('ProvisionDiscoveryPBCRequest','GONegotiationRequest'): return
+    peer=params.unpack()[0].rsplit('/',1)[-1]
+    if re.fullmatch('[a-fA-F0-9]{12}',peer) and not pending: pending=peer.lower()
+def run():
+    paths=get(ROOT,W,'Interfaces')
+    selected=None
+    for path in paths:
+        try:
+            cfg=get(path,P,'P2PDeviceConfig')
+            if get(path,P,'Role')=='device':
+                selected=path; break
+        except GLib.Error: continue
+    if not selected: print('UNAVAILABLE',flush=True); return
+    path=selected
+    if get(ROOT,W,'WFDIEs'): print('BUSY',flush=True); return
+    old=cfg.get('DeviceName','')
+    label='Ekran-Yansitma-'+str(random.SystemRandom().randrange(1000,10000))
+    bus.signal_subscribe(W,P,None,path,None,Gio.DBusSignalFlags.NONE,request)
+    changed=announced=listening=False
+    try:
+        put(ROOT,W,'WFDIEs',V('ay',IE)); announced=True
+        name(path,label); changed=True
+        context=GLib.MainContext.default()
+        start=time.monotonic(); tick=0
+        while not stopping and time.monotonic()-start<90:
+            if select.select([0],[],[],0)[0]: return
+            if pending:
+                print('PEER '+pending,flush=True)
+                break
+            if time.monotonic()>=tick:
+                call(path,P,'Listen',V('(i)',(2,)))
+                if not listening: print('NAME '+label,flush=True)
+                listening=True
+                tick=time.monotonic()+2.2
+            for _ in range(40):
+                if not context.iteration(False): break
+            time.sleep(.06)
+        if not pending and not stopping: print('TIMEOUT',flush=True)
+    finally:
+        if listening:
+            try: call(path,P,'StopFind')
+            except GLib.Error: pass
+        if changed:
+            try:
+                if get(path,P,'P2PDeviceConfig').get('DeviceName')==label: name(path,old)
+            except GLib.Error: print('RESTORE',flush=True)
+        if announced:
+            try:
+                if bytes(get(ROOT,W,'WFDIEs'))==IE: put(ROOT,W,'WFDIEs',V('ay',b''))
+            except GLib.Error: print('RESTORE',flush=True)
+if __name__=='__main__':
+    if len(sys.argv)!=1: sys.exit(1)
+    stopping=False; pending=None
+    for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGHUP): signal.signal(sig,stop)
+    try:
+        bus=Gio.bus_get_sync(Gio.BusType.SYSTEM,None)
+        run()
+    except GLib.Error as e:
+        print('DENIED' if 'AccessDenied' in str(e) or 'not allowed' in str(e) else 'UNAVAILABLE',flush=True)

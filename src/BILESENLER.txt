@@ -1,0 +1,80 @@
+Doğrudan Ekran Yansıtma 0.4.1   |   Paket içeriği
+
+Paket kimliği tahta-yansit, mimarisi amd64. İki alıcı, uygulamanın
+/usr/lib/tahta-yansit/bin dizininde yer alır. Mevcut sistem
+kurulumlarının üzerine yazılmaz. Bir cihazda bir alıcı kullanılır.
+
+MiracleCast   •   David Herrmann ve katkıda bulunanlar
+https://github.com/albfan/miraclecast
+Kaynak sürüm 0b7f1f1f6586dc65ff480f3cda5c2170a70aa020
+LGPL 2.1 veya sonraki sürüm. Alt bileşenler için kendi lisansları geçerli.
+Paket miracle-sinkctl, miracle-wifid, miracle-dhcp ve miracle-gst içerir.
+29 Aralık 2026 tarihli yerel uyarlama private-bus.patch dosyasındadır.
+Alıcı ve oynatıcı öğretmen hesabında, Wi-Fi denetimi ayrı bir hizmette
+çalışır. Sistem genelinde bir MiracleCast D-Bus yetkisi tanımlanmaz.
+Bu derleme özel oturum kanalı, kısıtlı denetim komutları, geçici cihaz
+adı ve ayrı çalışma dizini kullanır. Haricî INI ayarlarını okumaz.
+
+UxPlay 1.73.7   •   FDH2 ve katkıda bulunanlar
+https://github.com/FDH2/UxPlay
+https://deb.debian.org/debian/pool/main/u/uxplay/uxplay_1.73.7.orig.tar.gz
+GPL 3 veya sonraki sürüm. Alt bileşenlerin lisansları kaynakta yer alır.
+Kaynak değişmedi. uxplay-3 libplist.so sürüm 3, uxplay-4 sürüm 4 için
+derlendi. Program kurulu libplist-2.0 kitaplığına göre uygun ikiliyi
+seçer. AirPlay duyurusu için Avahi, oynatma için GStreamer kullanılır.
+
+Sistem bağımlılıkları
+İşletim sisteminin paylaşımlı kütüphaneleri, Python, Qt veya GTK,
+NetworkManager, wpa_supplicant, Avahi, FFmpeg, GStreamer ve diğer
+gereksinimler paketin Depends alanında bildirilir. Kurucu eksikleri
+sistemin kendi depolarından alır. Pakete depo veya anahtar eklenmez.
+Kurulum sistem güvenlik duvarını değiştirmez. Aktif bir systemd
+oturumunda ekran-yansitma.socket etkinleştirilir. Avahi durmuşsa
+dağıtımın hizmet politikasına göre başlatılması istenir. Yönetici veya
+okul kısıtlamaları bu işlemleri engelleyebilir. Canlı bağlantı için
+kart, sürücü, ekran oturumu ve ağ erişimi gerekir.
+
+Wi-Fi Direct güncellemesi   •   0.4.1
+Ağ yöneticisinin eşleşme süresi boyunca beklenir. Eşleşme sürerken
+aşamalar gösterilir. Bağlantı kurulunca yerel adres ve alt ağ ile
+eşleşen GroupStarted bilgisindeki IpAddrGo, ağ geçidi, DHCP bilgileri
+ve etkin Wi-Fi Direct arayüzünün komşu tablosu değerlendirilir.
+Alıcı ağ taraması yapmaz. NM neden kodları varsa hata ile gösterilir.
+Pardus 23 üzerinde 0.4.0 ile bir kullanıcı bağlantı hatası bildirdi.
+Bu sürümde gerçek bir telefonla tekrarlama testi henüz yapılmadı.
+
+Doğrulama
+52 yazılım testi arayüzü, üretilmiş örnek akışı, alıcı seçimini,
+oturum denetimini ve hata durumlarını kapsar. Radyo ve özel D-Bus
+oturumları testlerde taklit edilir. Pardus yirmiuc ve yirmibes ana
+depolarının ve bunların -deb dizinlerinin amd64 paket listeleriyle
+APT bağımlılık çözümü simüle edildi. Fiziksel tahtaya kurulum veya
+gerçek telefonla görüntü ve ses aktarımı henüz doğrulanmadı.
+
+Yeniden derleme   •   Geliştiriciler için
+/usr/share/doc/tahta-yansit altında licenses ve sources yer alır.
+Boş bir çalışma dizininde inputs ve Ekran-Yansitma klasörleri oluşturun.
+sources içeriğini inputs dizinine kopyalayın ve bu dizinde çalışın.
+
+    sha256sum -c SHA256SUMS
+    tar xzf application.tar.gz -C ../Ekran-Yansitma
+    cp /usr/lib/tahta-yansit/logo.png ../Ekran-Yansitma/
+    tar xzf master.tar.gz
+    tar xzf uxplay_1.73.7.orig.tar.gz
+    (cd miraclecast-master && patch -p1 < ../private-bus.patch)
+
+Derleme ortamı Debian 13 amd64, bash, gcc ve g++ 14, binutils, file,
+dpkg-deb ve patch içerir. Dinamik bağlayıcı için sistemde libsystemd,
+libudev, libreadline8, libglib2, libdbus, libX11, libcrypto.so.3,
+libplist-2.0.so.4, GStreamer ve plugins-base çalışma kitaplıkları gerekir.
+headers.txt içinde gösterilen Debian 12 geliştirme paketlerini ve
+çalışma kitaplıklarını dpkg-deb -x ile inputs/sysroot içine açın.
+Yalnızca Debian 13 libplist-dev (plist4.deb) inputs/plist4 içine açılır.
+Yapı betiğini inputs içinden çalıştırın.
+
+    bash compile.sh
+    cd ../Ekran-Yansitma
+    /usr/bin/python3 -B -m unittest test test_compat test_receivers test_bundle test_link
+    sh build.sh
+
+Testler için PyQt5, python3-gi, GTK 3, libqrencode4 ve FFmpeg gerekir.

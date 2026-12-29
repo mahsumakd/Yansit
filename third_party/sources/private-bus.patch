@@ -1,0 +1,215 @@
+diff -ruN clean/miraclecast-master/src/ctl/sinkctl.c miraclecast-master/src/ctl/sinkctl.c
+--- a/src/ctl/sinkctl.c	2026-03-10 10:01:25.000000000 +0300
++++ b/src/ctl/sinkctl.c	2026-12-29 23:47:55.058512327 +0300
+@@ -48,7 +48,7 @@
+ #include "config.h"
+ 
+ 
+-#define HISTORY_FILENAME ".miracle-sink.history"
++#define HISTORY_FILENAME "/dev/null"
+ 
+ #define CLI_PROMPT "\001" CLI_BLUE "\002" "[sinkctl] # " "\001" CLI_DEFAULT "\002"
+ 
+@@ -258,8 +258,12 @@
+ 		return;
+ 
+ 	running_link = l;
+-	ctl_link_set_wfd_subelements(l, "000600111c4400c8");
+-	ctl_link_set_p2p_scanning(l, true);
++	if (ctl_link_set_wfd_subelements(l, "000600111c4400c8") < 0 ||
++	    ctl_link_set_p2p_scanning(l, true) < 0) {
++		running_link = NULL;
++		cli_error("cannot start Wi-Fi Display scan");
++		return;
++	}
+ 	cli_printf("now running on link %s\n", running_link->label);
+ }
+ 
+@@ -848,11 +852,9 @@
+ 	struct ctl_link *l;
+ 	int r, left;
+ 
+-   if (getuid() != 0) {
+-      r = EACCES;
+-		log_notice("Must run as root");
+-      return r;
+-	}
++   const char *addr = getenv("DBUS_SYSTEM_BUS_ADDRESS");
++   if (!getuid() || !addr || strncmp(addr, "unix:path=/run/ekran-yansitma-",
++           sizeof("unix:path=/run/ekran-yansitma-")-1)) return -EACCES;
+ 
+ 	r = ctl_wifi_new(&wifi, bus);
+ 	if (r < 0)
+@@ -979,7 +981,7 @@
+ 
+ 	setlocale(LC_ALL, "");
+ 
+-   GKeyFile* gkf = load_ini_file();
++   GKeyFile* gkf = NULL; /* Package instance */
+ 
+    gchar** autocmds_free = NULL;
+    if (gkf) {
+@@ -1050,7 +1052,13 @@
+ 	if (!r)
+ 		return EXIT_SUCCESS;
+ 
+-	r = sd_bus_default_system(&bus);
++	const char *private_addr = getenv("DBUS_SYSTEM_BUS_ADDRESS");
++	if (!private_addr || strncmp(private_addr, "unix:path=/run/ekran-yansitma-",
++		sizeof("unix:path=/run/ekran-yansitma-")-1) || strpbrk(private_addr, ";,")) return -EINVAL;
++	r = sd_bus_new(&bus);
++	if (r >= 0) r = sd_bus_set_address(bus, private_addr);
++	if (r >= 0) r = sd_bus_set_bus_client(bus, 1);
++	if (r >= 0) r = sd_bus_start(bus);
+ 	if (r < 0) {
+ 		cli_error("cannot connect to system bus: %s", strerror(-r));
+ 		return EXIT_FAILURE;
+diff -ruN clean/miraclecast-master/src/wifi/wifid-dbus.c miraclecast-master/src/wifi/wifid-dbus.c
+--- a/src/wifi/wifid-dbus.c	2026-03-10 10:01:25.000000000 +0300
++++ b/src/wifi/wifid-dbus.c	2026-12-29 23:42:06.229370716 +0300
+@@ -80,6 +80,7 @@
+ 	if (r < 0)
+ 		return r;
+ 
++	if (strcmp(prov, "auto") || *pin) return -EINVAL;
+ 	if (!*prov || !strcmp(prov, "auto"))
+ 		prov = NULL;
+ 	if (!*pin)
+@@ -261,12 +262,12 @@
+ 		      "ss",
+ 		      NULL,
+ 		      peer_dbus_connect,
+-		      0),
++		      SD_BUS_VTABLE_UNPRIVILEGED),
+ 	SD_BUS_METHOD("Disconnect",
+ 		      NULL,
+ 		      NULL,
+ 		      peer_dbus_disconnect,
+-		      0),
++		      SD_BUS_VTABLE_UNPRIVILEGED),
+ 	SD_BUS_PROPERTY("Link",
+ 			"o",
+ 			peer_dbus_get_link,
+@@ -677,6 +678,7 @@
+ 	if (r < 0)
+ 		return r;
+ 
++	if (strcmp(val, "000600111c4400c8")) return -EINVAL;
+ 	return link_set_wfd_subelements(l, val);
+ }
+ 
+@@ -709,13 +711,13 @@
+ 				 link_dbus_get_p2p_scanning,
+ 				 link_dbus_set_p2p_scanning,
+ 				 0,
+-				 SD_BUS_VTABLE_PROPERTY_EMITS_CHANGE),
++				 SD_BUS_VTABLE_PROPERTY_EMITS_CHANGE | SD_BUS_VTABLE_UNPRIVILEGED),
+ 	SD_BUS_WRITABLE_PROPERTY("WfdSubelements",
+ 				 "s",
+ 				 link_dbus_get_wfd_subelements,
+ 				 link_dbus_set_wfd_subelements,
+ 				 0,
+-				 SD_BUS_VTABLE_PROPERTY_EMITS_CHANGE),
++				 SD_BUS_VTABLE_PROPERTY_EMITS_CHANGE | SD_BUS_VTABLE_UNPRIVILEGED),
+ 	SD_BUS_VTABLE_END
+ };
+ 
+diff -ruN clean/miraclecast-master/src/wifi/wifid-supplicant.c miraclecast-master/src/wifi/wifid-supplicant.c
+--- a/src/wifi/wifid-supplicant.c	2026-03-10 10:01:25.000000000 +0300
++++ b/src/wifi/wifid-supplicant.c	2026-12-29 23:42:06.229751733 +0300
+@@ -2437,7 +2437,7 @@
+ 	argv[i++] = "-c";
+ 	argv[i++] = s->conf_path;
+ 	argv[i++] = "-C";
+-	argv[i++] = (char*)"/run/miracle/wifi";
++	argv[i++] = (char*)"/run/ey-miracle/wifi";
+ 	argv[i++] = "-i";
+ 	argv[i++] = s->l->ifname;
+ 	argv[i++] = "-g";
+@@ -2616,7 +2616,7 @@
+ 	FILE *f;
+ 	int r;
+ 
+-	r = asprintf(&path, "/run/miracle/wifi/%s-%u.conf",
++	r = asprintf(&path, "/run/ey-miracle/wifi/%s-%u.conf",
+ 		     s->l->ifname, s->l->ifindex);
+ 	if (r < 0)
+ 		return log_ENOMEM();
+@@ -2669,14 +2669,14 @@
+ 	SHL_RATELIMIT_RESET(s->restart_rate);
+ 	SHL_RATELIMIT_RESET(s->exec_rate);
+ 
+-	r = asprintf(&s->global_ctrl, "/run/miracle/wifi/%s-%u.global",
++	r = asprintf(&s->global_ctrl, "/run/ey-miracle/wifi/%s-%u.global",
+ 		     s->l->ifname, s->l->ifindex);
+ 	if (r < 0) {
+ 		r = log_ENOMEM();
+ 		goto error;
+ 	}
+ 
+-	r = asprintf(&s->dev_ctrl, "/run/miracle/wifi/p2p-dev-%s",
++	r = asprintf(&s->dev_ctrl, "/run/ey-miracle/wifi/p2p-dev-%s",
+ 		     s->l->ifname);
+ 	if (r < 0) {
+ 		r = log_ENOMEM();
+diff -ruN clean/miraclecast-master/src/wifi/wifid.c miraclecast-master/src/wifi/wifid.c
+--- a/src/wifi/wifid.c	2026-03-10 10:01:25.000000000 +0300
++++ b/src/wifi/wifid.c	2026-12-29 23:47:55.057861213 +0300
+@@ -286,7 +286,13 @@
+ 		goto error;
+ 	}
+ 
+-	r = sd_bus_default_system(&m->bus);
++	const char *private_addr = getenv("DBUS_SYSTEM_BUS_ADDRESS");
++	if (!private_addr || strncmp(private_addr, "unix:path=/run/ekran-yansitma-",
++		sizeof("unix:path=/run/ekran-yansitma-")-1) || strpbrk(private_addr, ";,")) return -EINVAL;
++	r = sd_bus_new(&m->bus);
++	if (r >= 0) r = sd_bus_set_address(m->bus, private_addr);
++	if (r >= 0) r = sd_bus_set_bus_client(m->bus, 1);
++	if (r >= 0) r = sd_bus_start(m->bus);
+ 	if (r < 0) {
+ 		log_error("cannot connect to system bus: %d", r);
+ 		goto error;
+@@ -463,10 +469,10 @@
+ {
+ 	int r;
+ 
+-	r = shl_mkdir_p_prefix("/run", "/run/miracle", 0755);
++	r = shl_mkdir_p_prefix("/run", "/run/ey-miracle", 0755);
+ 	if (r >= 0)
+-		r = shl_mkdir_p_prefix("/run/miracle",
+-				       "/run/miracle/wifi",
++		r = shl_mkdir_p_prefix("/run/ey-miracle",
++				       "/run/ey-miracle/wifi",
+ 				       0700);
+ 	if (r < 0) {
+ 		log_error("cannot create maintenance directories in /run: %d",
+@@ -474,7 +480,8 @@
+ 		return r;
+ 	}
+ 
+-	manager_read_name(m);
++	m->friendly_name = strdup(getenv("DEY_NAME"));
++	if (!m->friendly_name) return -ENOMEM;
+ 	manager_read_links(m);
+ 
+ 	return 0;
+@@ -648,7 +655,7 @@
+ 
+ 	srand(time(NULL));
+ 
+-	load_ini_config();
++	/* Dedicated package instance. No external INI overrides. */
+ 
+ 	r = parse_argv(argc, argv);
+ 	if (r < 0)
+@@ -662,6 +669,9 @@
+ 		goto finish;
+ 	}
+ 
++	const char *addr = getenv("DBUS_SYSTEM_BUS_ADDRESS");
++	if (!addr || strncmp(addr, "unix:path=/run/ekran-yansitma-", sizeof("unix:path=/run/ekran-yansitma-")-1)
++	    || !interface_name || !getenv("DEY_NAME")) return EXIT_FAILURE;
+ 	r = manager_new(&m);
+ 	if (r < 0)
+ 		goto finish;

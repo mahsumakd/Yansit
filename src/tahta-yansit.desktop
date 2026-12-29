@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Yansıt
+GenericName=Kablosuz ekran alıcısı
+Comment=Android, Windows ve iPhone ekranlarını yansıtın. Geliştirici: Mahsum Akdemir (mahsum.akd@gmail.com)
+Exec=/usr/bin/tahta-yansit
+Icon=tahta-yansit
+StartupWMClass=tahta-yansit
+Categories=Education;
+Terminal=false
+StartupNotify=true
+Keywords=Miracast;Ekran;Yansıtma;

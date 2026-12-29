@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>tahta-yansit</id>
+  <name>Yansıt</name>
+  <summary>Kablosuz ekran yansıtma</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <developer_name>Mahsum Akdemir</developer_name>
+  <developer><name>Mahsum Akdemir</name></developer>
+  <description><p>Android, Windows ve iPhone ekranlarını Pardus üzerinde yansıtmak için geliştirilmiş uygulama.</p><p>Geliştirici: Mahsum Akdemir. İletişim: mahsum.akd@gmail.com.</p></description>
+  <launchable type="desktop-id">tahta-yansit.desktop</launchable>
+  <update_contact>mahsum.akd@gmail.com</update_contact>
+  <categories><category>Education</category></categories>
+</component>
