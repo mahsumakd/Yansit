@@ -16,8 +16,6 @@ Pardus ve ETAP için kablosuz ekran yansıtma uygulaması.
 - iPhone: AirPlay ekran yansıtmayı kullanın. Uygun ortak yerel ağ gerekir.
 - İşiniz bitince oturumu kapatın.
 
-Android görüntü aktarımı ve otomatik ağ geçişi kullanıcı tarafından denenmiştir. Windows, iOS, ses ve farklı ETAP donanımları için doğrulama tamamlanmamıştır.
-
 ## Kaynak kodu
 
 `src/` uygulama kodunu ve paket içindeki geliştirme betiklerini, `packaging/` Debian paket kontrol dosyalarını, `third_party/` üçüncü taraf kaynak arşivlerini, yamaları ve lisansları içerir. Kaynaklar mevcut 0.7.2 paketinden çıkarılmıştır. Eski kılavuz ve derleme betikleri önceki sürüm bilgileri içerebilir; yeniden derleme bu arşiv hazırlanırken denenmemiştir.
